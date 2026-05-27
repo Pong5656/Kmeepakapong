@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gas Laws: Ultimate Tutor App</title>
+    <style>
+        /* ================= THEME & UI ================= */
+        :root {
+            --primary: #ff6b81;
+            --primary-dark: #ff4757;
+            --bg-color: #fff0f3;
+            --white: #ffffff;
+            --text-main: #2f3542;
+            --text-light: #57606f;
+            --s1: #eccc68; /* สีสภาวะ 1 */
+            --s2: #7bed9f; /* สีสภาวะ 2 */
+            --const: #70a1ff; /* สีตัดทิ้ง */
+            --trap: #ff7f50; /* สีจุดดัก */
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Sukhumvit Set', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0; padding: 20px; line-height: 1.6;
+        }
+        .app-container {
+            max-width: 900px; margin: 0 auto;
+            background: var(--white); border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(255, 107, 129, 0.15);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), #ffa502);
+            color: var(--white); padding: 30px 20px; text-align: center;
+        }
+        header h1 { margin: 0; font-size: 2.2em; font-weight: 800; }
+        header p { margin: 10px 0 0 0; font-size: 1.1em; opacity: 0.9; }
+
+        /* ================= TABS ================= */
+        .tabs { display: flex; background: #ffe4e8; }
+        .tab {
+            flex: 1; padding: 18px 10px; text-align: center; cursor: pointer;
+            font-weight: 700; color: var(--primary-dark); font-size: 1.1em;
+            border-bottom: 4px solid transparent; transition: all 0.3s;
+        }
+        .tab.active { background: var(--white); border-bottom: 4px solid var(--primary); color: var(--primary); }
+        .content { display: none; padding: 30px; animation: fadeIn 0.4s ease; }
+        .content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ================= HIGHLIGHTS ================= */
+        .s1 { color: #d35400; font-weight: 800; background: #ffeaa7; padding: 2px 6px; border-radius: 6px; }
+        .s2 { color: #218c74; font-weight: 800; background: #a8e6cf; padding: 2px 6px; border-radius: 6px; }
+        .const { color: #2980b9; font-weight: 800; text-decoration: line-through; background: #dff9fb; padding: 2px 6px; border-radius: 6px; }
+        .trap { color: #c23616; font-weight: 800; border-bottom: 3px dashed #c23616; }
+
+        /* ================= IPAD FLASHCARDS ================= */
+        .category-title { margin-top: 30px; color: var(--primary-dark); border-bottom: 2px solid #ffe4e8; padding-bottom: 10px; }
+        .flashcard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 15px; }
+        .card { perspective: 1000px; height: 160px; cursor: pointer; }
+        .card-inner {
+            position: relative; width: 100%; height: 100%; text-align: center;
+            transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1); transform-style: preserve-3d;
+        }
+        .card.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; box-shadow: 0 8px 16px rgba(0,0,0,0.06); font-size: 1.2em;
+        }
+        .card-front { background: var(--bg-color); color: var(--primary-dark); font-weight: 800; border: 2px solid #ffd8e1; }
+        .card-back { background: var(--primary); color: var(--white); transform: rotateY(180deg); font-size: 1.1em; font-weight: 600; line-height: 1.4; }
+        .hint-text { font-size: 0.7em; opacity: 0.7; margin-top: 10px; font-weight: normal; }
+
+        /* ================= QUESTION UI & BUTTONS ================= */
+        .q-box { background: #fdfbfb; border-radius: 16px; padding: 25px; margin-bottom: 25px; font-size: 1.25em; border: 2px solid #f1f2f6; }
+        .input-group { display: flex; gap: 12px; flex-wrap: wrap; }
+        input[type="number"] {
+            flex: 1; min-width: 200px; padding: 15px; font-size: 1.2em;
+            border: 2px solid #dfe4ea; border-radius: 12px; outline: none; transition: 0.3s;
+        }
+        input[type="number"]:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(255, 107, 129, 0.2); }
+        
+        button {
+            padding: 15px 25px; font-size: 1.1em; border: none; border-radius: 12px;
+            cursor: pointer; font-weight: 800; transition: 0.2s;
+        }
+        .btn-main { background: var(--primary); color: var(--white); }
+        .btn-main:active { transform: scale(0.96); }
+        .btn-sub { background: #f1f2f6; color: var(--text-main); }
+        .btn-sub:active { background: #eccc68; }
+
+        .breakdown-box {
+            background: #fff9e6; border: 2px dashed #f6b93b; padding: 25px;
+            border-radius: 16px; margin-top: 20px; display: none; font-size: 1.1em;
+        }
+        .step { color: #e55039; font-weight: 800; display: block; margin: 12px 0 4px 0; }
+        
+        /* ================= PRINT / PDF ENGINE ================= */
+        @media print {
+            body { background: white; padding: 0; font-family: 'Times New Roman', serif; }
+            .app-container { box-shadow: none; max-width: 100%; border-radius: 0; }
+            header, .tabs, .input-group, button, #flashcards { display: none !important; }
+            #exam { display: block !important; padding: 0; }
+            .print-page { page-break-after: always; padding: 20px 40px; }
+            .print-title { font-size: 24pt; font-weight: bold; text-align: center; margin-bottom: 30px; text-transform: uppercase; border-bottom: 2px solid #000; padding-bottom: 10px; }
+            .print-q { font-size: 14pt; margin-bottom: 35px; line-height: 1.8; }
+            .print-ans-key { font-size: 16pt; font-weight: bold; margin-bottom: 15px; }
+            .print-sol { font-size: 12pt; margin-bottom: 30px; background: #f8f9fa; padding: 15px; border-left: 4px solid #333; page-break-inside: avoid; }
+            * { -webkit-print-color-adjust: exact; color-adjust: exact; }
+            .s1, .s2, .const, .trap { background: transparent; padding: 0; color: #000; font-weight: normal; border: none; text-decoration: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>🧪 Gas Laws: Tutor Pro</h1>
+        <p>เจาะลึกคำศัพท์สูตรลัด และวิธีตัดช้อยส์ให้ไวที่สุด</p>
+    </header>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('flashcards')">🗂️ คลังคำศัพท์ดักทาง</div>
+        <div class="tab" onclick="switchTab('training')">🎯 ฝึกจับจุดทีละข้อ</div>
+        <div class="tab" onclick="switchTab('exam')">📄 ปริ้นข้อสอบ (Mock Test)</div>
+    </div>
+
+    <div id="flashcards" class="content active">
+        <p style="text-align: center; color: var(--text-light);">*แตะที่การ์ดเพื่อพลิกดูความหมาย (Tap to flip)*</p>
+        
+        <h3 class="category-title">🚫 หมวด 1: คีย์เวิร์ดสั่ง "ตัดทิ้ง" (The Eliminators)</h3>
+        <div class="flashcard-grid">
+            <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner">
+                <div class="card-front">Rigid container<br><span class="hint-text">(แตะเพื่อดูสูตรลัด)</span></div>
+                <div class="card-back">แปลว่า: ภาชนะแข็ง/ขยายไม่ได้<br>สูตรลัด: ขีด V ทิ้ง!<br>(ปริมาตรคงที่)</div>
+            </div></div>
+            <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner">
+                <div class="card-front">Kept constant /<br>Remains the same<br><span class="hint-text">(แตะเพื่อดูสูตรลัด)</span></div>
+                <div class="card-back">แปลว่า: คงที่/เหมือนเดิม<br>สูตรลัด: ตามหลังคำนี้คืออะไร เอาปลายนิ้วปิดตัวแปรนั้นในสมการรวมแก๊สได้เลย</div>
+            </div></div>
+        </div>
+
+        <h3 class="category-title">⚠️ หมวด 2: จุดดักควาย (The Death Traps)</h3>
+        <div class="flashcard-grid">
+            <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner">
+                <div class="card-front">Increased BY 5 atm<br><span class="hint-text">(แตะเพื่อดูสูตรลัด)</span></div>
+                <div class="card-back">คำว่า BY แปลว่า "เพิ่มอีก"<br>สูตรลัด: ห้ามใช้เลข 5 เด็ดขาด!<br>ต้องเอาไปบวกของเดิม (P2 = P1 + 5)</div>
+            </div></div>
+            <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner">
+                <div class="card-front">Temperature in °C<br><span class="hint-text">(แตะเพื่อดูสูตรลัด)</span></div>
+                <div class="card-back">กฎเหล็ก: เรื่องแก๊สเกลียดเซลเซียส<br>สูตรลัด: จับ +273 เสมอก่อนเข้าสมการ (ย้ำ! แค่ 273 ไม่มี .15)</div>
+            </div></div>
+            <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner">
+                <div class="card-front">STP<br><span class="hint-text">(แตะเพื่อดูสูตรลัด)</span></div>
+                <div class="card-back">แปลว่า: สภาวะมาตรฐาน<br>สูตรลัด: มันซ่อนเลขไว้ 2 ตัว คือ<br>T = 273 K และ P = 1 atm</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div id="training" class="content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="margin: 0; color: var(--primary-dark);">ฝึกวิเคราะห์โครงสร้าง</h2>
+            <button class="btn-sub" onclick="loadTraining()">🔄 สุ่มโจทย์ใหม่</button>
+        </div>
+        <div id="train-q" class="q-box"></div>
+        <div class="input-group">
+            <input type="number" id="train-ans" placeholder="ใส่ตัวเลขคำตอบ (ทศนิยม 2 ตำแหน่ง)" step="any">
+            <button class="btn-main" onclick="checkAnswer()">ตรวจคำตอบ</button>
+            <button class="btn-sub" onclick="document.getElementById('train-breakdown').style.display = 'block'">👀 ดูเฉลยละเอียด</button>
+        </div>
+        <div id="train-feedback" style="margin-top: 15px; font-weight: 800; font-size: 1.2em;"></div>
+        <div id="train-breakdown" class="breakdown-box"></div>
+    </div>
+
+    <div id="exam" class="content">
+        <h2 style="color: var(--primary-dark);">สร้าง Paper ข้อสอบพร้อมเฉลยละเอียด</h2>
+        <p>ระบบจะจัดรูปแบบหน้ากระดาษเป็น A4 สำหรับ Print หรือ Export PDF เข้า GoodNotes</p>
+        <div class="input-group" style="align-items: center; margin-bottom: 30px;">
+            <label style="font-weight: 800; font-size: 1.2em;">จำนวนข้อ:</label>
+            <input type="number" id="exam-count" value="5" min="1" max="15" style="max-width: 100px; padding: 10px;">
+            <button class="btn-sub" onclick="generateExam()">🛠️ สร้างชุดข้อสอบ</button>
+            <button class="btn-main" onclick="printExam()">🖨️ Export PDF / Print</button>
+        </div>
+        <div id="exam-preview" style="background: #f1f2f6; padding: 20px; border-radius: 12px; font-size: 0.9em; opacity: 0.7;">
+            * กดปุ่มสร้างชุดข้อสอบ เพื่อดูตัวอย่างโจทย์ตรงนี้
+        </div>
+    </div>
+</div>
+
+<div id="print-area"></div>
+
+<script>
+    // ================= LOGIC & UTILS =================
+    function switchTab(tabId) {
+        document.querySelectorAll('.content').forEach(e => e.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(e => e.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function rand(min, max, dec = 1) { return parseFloat((Math.random() * (max - min) + min).toFixed(dec)); }
+
+    // ================= QUESTION GENERATOR (TUTOR PERSONA) =================
+    const blueprints = [
+        {
+            // แบบที่ 1: Charles Law + ดักอุณหภูมิ
+            gen: () => {
+                let v1 = rand(2, 5, 1), tc1 = rand(25, 40, 0), v2 = rand(6, 10, 1);
+                let tk1 = tc1 + 273; // ใช้ 273 เป๊ะๆ ตามสั่ง
+                let tk2 = (v2 * tk1) / v1;
+                let tc2 = tk2 - 273;
+                return {
+                    qHTML: `แก๊สตัวอย่างมีปริมาตร <span class="s1">${v1} L</span> ที่อุณหภูมิ <span class="s1">${tc1} °C</span> เมื่อขยายตัวจนมีปริมาตร <span class="s2">${v2} L</span> โดยที่ <span class="const">ความดันคงที่ (constant pressure)</span> อุณหภูมิใหม่จะเป็นเท่าใด <span class="trap">ในหน่วย °C</span> ?`,
+                    qPrint: `A sample of gas has a volume of ${v1} L at ${tc1} °C. It expands to a volume of ${v2} L. Assuming constant pressure, what is the new temperature in °C?`,
+                    ans: tc2,
+                    breakdown: `<span class="step">Step 1: โฟกัสคำสั่งตัด!</span> เจอคำว่า "constant pressure" ปุ๊บ เอานิ้วปิด P ในสมการรวมทิ้งไปเลย จะเหลือแค่สูตร V1/T1 = V2/T2
+                                <span class="step">Step 2: ดักควายอุณหภูมิ</span> ห้ามเอา ${tc1} ไปคิดตรงๆ! จับ +273 ก่อนเสมอ (T1 = ${tc1} + 273 = ${tk1} K)
+                                <span class="step">Step 3: ตั้งสมการย้ายข้างรัวๆ</span> ${v1} / ${tk1} = ${v2} / T2  ➔ ได้ T2 = ${tk2.toFixed(2)} K
+                                <span class="step">Step 4: เช็คเป้าหมายสุดท้าย</span> โจทย์ถามหาเซลเซียส! เอา ${tk2.toFixed(2)} - 273 = <strong>${tc2.toFixed(2)} °C</strong> จบปิ๊ง!`
+                };
+            }
+        },
+        {
+            // แบบที่ 2: Boyle Law + ดักคำว่า Increased BY
+            gen: () => {
+                let p1 = rand(1, 2, 1), v1 = rand(400, 800, 0), pAdd = rand(1, 2, 1);
+                let p2 = p1 + pAdd;
+                let v2 = (p1 * v1) / p2;
+                return {
+                    qHTML: `แก๊สชนิดหนึ่งบรรจุในกระบอกสูบ <span class="s1">${v1} mL</span> ภายใต้ความดัน <span class="s1">${p1} atm</span> หากความดัน <span class="trap">เพิ่มขึ้นอีก (increased BY) ${pAdd} atm</span> ในขณะที่ <span class="const">อุณหภูมิถูกควบคุมให้คงที่</span> ปริมาตรใหม่จะเป็นเท่าใด?`,
+                    qPrint: `A gas occupies ${v1} mL at a pressure of ${p1} atm. The pressure is increased BY ${pAdd} atm while temperature is kept constant. What is the final volume?`,
+                    ans: v2,
+                    breakdown: `<span class="step">Step 1: โฟกัสคำสั่งตัด!</span> "อุณหภูมิคงที่" ตัด T ทิ้ง! เหลือแค่ P1V1 = P2V2 (สัดส่วนผกผัน)
+                                <span class="step">Step 2: อ่านเกมคำหลอก</span> คำว่า "increased BY" แปลว่าเอาไปบวกเพิ่ม ไม่ใช่ค่าใหม่! ดังนั้น P2 = ของเดิม (${p1}) + ที่เพิ่ม (${pAdd}) = ${p2} atm
+                                <span class="step">Step 3: ตั้งสมการ</span> (${p1})(${v1}) = (${p2})(V2) ➔ ย้าย ${p2} ไปหาร ได้ V2 = <strong>${v2.toFixed(2)} mL</strong>`
+                };
+            }
+        },
+        {
+            // แบบที่ 3: Gay-Lussac + Rigid Container + STP
+            gen: () => {
+                let p2 = rand(3.0, 6.0, 1), tk1 = 273, p1 = 1;
+                let tk2 = (p2 * tk1) / p1;
+                return {
+                    qHTML: `ถังแก๊ส <span class="const">แบบแข็งปิดสนิท (Rigid container)</span> บรรจุแก๊สที่สภาวะ <span class="trap">STP</span> เมื่อให้ความร้อนจนความดันพุ่งไปถึง <span class="s2">${p2} atm</span> อุณหภูมิภายในถังจะเป็นกี่ Kelvin?`,
+                    qPrint: `A rigid container holds a gas at STP. It is heated until the pressure reaches ${p2} atm. What is the new temperature in Kelvin?`,
+                    ans: tk2,
+                    breakdown: `<span class="step">Step 1: โฟกัสคำสั่งตัด!</span> "Rigid container" คือถังแข็ง ปริมาตรขยายไม่ได้! ตัด V ทิ้ง เหลือ P1/T1 = P2/T2
+                                <span class="step">Step 2: แกะรอยตัวแปรซ่อนรูป</span> "STP" คือคีย์เวิร์ดซ่อนเลข P1 = 1 atm และ T1 = 273 K
+                                <span class="step">Step 3: ตั้งสมการคิดในใจยังได้</span> 1 / 273 = ${p2} / T2 ➔ T2 = ${p2} × 273 = <strong>${tk2.toFixed(2)} K</strong> ไวเว่อร์!`
+                };
+            }
+        }
+    ];
+
+    let currentTrain = null;
+    let examData = [];
+
+    // ================= TRAINING APP =================
+    function loadTraining() {
+        let r = Math.floor(Math.random() * blueprints.length);
+        currentTrain = blueprints[r].gen();
+        document.getElementById('train-q').innerHTML = currentTrain.qHTML;
+        document.getElementById('train-ans').value = '';
+        document.getElementById('train-feedback').innerHTML = '';
+        document.getElementById('train-breakdown').style.display = 'none';
+        document.getElementById('train-breakdown').innerHTML = currentTrain.breakdown;
+    }
+
+    function checkAnswer() {
+        let v = parseFloat(document.getElementById('train-ans').value);
+        let fb = document.getElementById('train-feedback');
+        if (isNaN(v)) return;
+        if (Math.abs(v - currentTrain.ans) <= 0.5) {
+            fb.innerHTML = "🎉 โคตรเป๊ะ! ดักทางโจทย์ได้เฉียบขาดมาก";
+            fb.style.color = "var(--s2)";
+        } else {
+            fb.innerHTML = "❌ ช้าก่อน! โดนโจทย์สับขาหลอกตรงไหน กด 'ดูเฉลยละเอียด' เช็ควิธีคิดลัดด่วน";
+            fb.style.color = "var(--trap)";
+        }
+    }
+
+    // ================= EXAM & PRINT APP =================
+    function generateExam() {
+        let count = parseInt(document.getElementById('exam-count').value);
+        let preview = document.getElementById('exam-preview');
+        preview.innerHTML = '';
+        examData = [];
+        for (let i = 0; i < count; i++) {
+            let q = blueprints[Math.floor(Math.random() * blueprints.length)].gen();
+            examData.push(q);
+            preview.innerHTML += `<div style="margin-bottom: 10px;"><strong>Q${i+1}:</strong> ${q.qHTML}</div>`;
+        }
+    }
+
+    function printExam() {
+        if (examData.length === 0) { alert("กด 'สร้างชุดข้อสอบ' ก่อนครับผม!"); return; }
+        
+        let html = '';
+        
+        // แผ่นที่ 1: ตัวข้อสอบล้วน (ไม่มีไฮไลท์)
+        html += `<div class="print-page">
+                    <div class="print-title">Mock Test: Gas Laws</div>`;
+        examData.forEach((q, i) => { html += `<div class="print-q"><strong>${i+1}.</strong> ${q.qPrint}</div>`; });
+        html += `</div>`;
+
+        // แผ่นที่ 2: คีย์คำตอบ
+        html += `<div class="print-page">
+                    <div class="print-title">Answer Key</div>`;
+        examData.forEach((q, i) => { html += `<div class="print-ans-key">${i+1}. ${q.ans.toFixed(2)}</div>`; });
+        html += `</div>`;
+
+        // แผ่นที่ 3+: เฉลยละเอียดสไตล์สูตรลัด
+        html += `<div class="print-page">
+                    <div class="print-title">Tutor's Breakdown (เฉลยละเอียด)</div>`;
+        examData.forEach((q, i) => { 
+            html += `<div class="print-sol">
+                        <strong>ข้อที่ ${i+1}:</strong> ${q.qHTML}
+                        <div style="margin-top: 15px;">${q.breakdown}</div>
+                     </div>`; 
+        });
+        html += `</div>`;
+
+        document.getElementById('print-area').innerHTML = html;
+        window.print();
+    }
+
+    window.onload = loadTraining;
+</script>
+
+</body>
+</html>
